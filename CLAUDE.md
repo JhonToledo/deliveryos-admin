@@ -13,7 +13,7 @@ Lee primero el `CLAUDE.md` del repo `deliveryos` (reglas generales: espanol, dar
 ## Reglas que no se pueden olvidar
 - **Los canales de notificacion Android son inmutables**: si cambia el sonido o la vibracion hay que usar un id nuevo (`pedidos_v5`) en TRES sitios: `MainActivity.java`, `PUSH_CHANNEL_ORDERS` en `app.py` (repo deliveryos) y el borrado de canales viejos en `admin/dashboard.html`.
 - El nombre de un recurso en `res/raw` va en minusculas, sin guiones y sin empezar por digito (`static/3_firma_doble.mp3` del servidor es `alerta_pedido.mp3` aqui).
-- `appendUserAgent: DeliveryOSAdmin/<build>` (hoy 5) deja que el dashboard distinga el APK instalado. Subirlo con cada build junto a `versionCode`/`versionName` de `android/app/build.gradle` (hoy 5 / 1.4).
+- `appendUserAgent: DeliveryOSAdmin/<build>` (hoy 6) deja que el dashboard distinga el APK instalado. Subirlo con cada build junto a `versionCode`/`versionName` de `android/app/build.gradle` (hoy 6 / 1.5, desde el 2026-12-07).
 - El `server.url` **ya no lleva `?bypass=`** (quitado el 2026-11-24, paso M15: la tienda esta abierta). Si algun dia se vuelve a cerrar con `COMING_SOON=1`, esta app mostraria "Proximamente" y no llegaria al login. No volver a meter la clave en una app que va a las tiendas.
 - `node_modules/` e `.idea/` no se versionan (verifica que `.gitignore` termine en salto de linea antes de anexar nada: un `printf >>` ya pego `.idea/` a `node_modules/` y metio 2.000 archivos).
 
@@ -39,6 +39,11 @@ En un equipo nuevo falta `android/local.properties` (ignorado por git): `sdk.dir
 - Primer paquete firmado (2026-11-24): `DeliveryOS-Admin-1.4-codigo5.aab`. Revisado por dentro: paquete, version, API 36, no es de depuracion, abre la direccion correcta sin `?bypass` y esta firmado con la llave nueva. **No probado en un telefono**. Subirlo a Play Console lo hace el dueño.
 - Un telefono con el APK de depuracion instalado debe **desinstalarlo** antes de instalar la app desde Play (la firma es distinta).
 - `server.allowNavigation` entra en este paquete y **nunca se probo en un telefono**: antes de publicar, probar el pago con tarjeta con verificacion del banco (3DS) y que regrese a la app.
+
+## Página «Sin conexión» y navegación en iPhone (2026-12-07)
+- `www/offline.html` (con `www/offline-logo.png`): copia de la página «Sin conexión» del sitio (`templates/offline.html` del repo deliveryos). Capacitor la abre con `server.errorPath` cuando la pantalla del sitio no puede cargar, por ejemplo la primera vez que se abre la app sin internet (después lo cubre el service worker del sitio). Comprueba la señal con `https://deliveryosapp.com/api/version` (modo `no-cors`: la respuesta no se lee) y al volver abre `server.url`; claro u oscuro según el teléfono; si la app vuelve aquí tres veces en 30 s deja de reintentar sola. En Android esa página no tiene los plugins de Capacitor (no los usa). Si cambia la página del sitio, copiar aquí el cambio (guion `preparar_apps.py` de la sesión, no versionado: la página es este archivo).
+- `server.allowNavigation` lleva `deliveryosapp.com`: en iPhone Capacitor abre en Safari toda navegación de la ventana principal cuya dirección no empiece por `server.url` (por ejemplo del login al panel o a `/track/...`); con el dominio en la lista se queda en la app. En Android no cambia nada (ahí decide el dominio).
+- Probado en Chromium (claro, oscuro, sin señal y vuelta con señal). **No probado en un teléfono.**
 
 ## Flujo de trabajo
 Documenta aqui todo cambio nativo (version, canal, permiso). Commits en espanol, primera linea maximo 72 caracteres. Antes de editar archivos compartidos, `git status`.

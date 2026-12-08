@@ -6,13 +6,15 @@
     "url": "https://deliveryosapp.com/admin",
     "androidScheme": "https",
     "cleartext": false,
+    "errorPath": "offline.html",
     "allowNavigation": [
+      "deliveryosapp.com",
       "*.pagoplux.com",
       "*.cardinalcommerce.com"
     ]
   },
   "android": {
-    "appendUserAgent": "DeliveryOSAdmin/5"
+    "appendUserAgent": "DeliveryOSAdmin/6"
   },
   "ios": {
     "contentInset": "never",
